@@ -61,6 +61,13 @@ class TestLogisticRegressionInit:
         model = LogisticRegression(threshold=0.7)
         assert model.threshold == 0.7
 
+    def test_negative_regularization_raises(self):
+        """Отрицательные коэффициенты регуляризации должны вызывать ValueError."""
+        with pytest.raises(ValueError, match="регуляризации"):
+            LogisticRegression(l1=-0.1)
+        with pytest.raises(ValueError, match="регуляризации"):
+            LogisticRegression(l2=-0.1)
+
 
 # ---------------------------------------------------------------------------
 # Запрет norm_eq
@@ -113,6 +120,13 @@ class TestLogisticRegressionFit:
         model = LogisticRegression(lr=0.5, epochs=5000)
         model.fit(X, y, method="gd", tol=1e-5)
         assert len(model.loss_history) < 5000
+
+    def test_l1_l2_regularization_is_supported(self, binary_data):
+        """L1/L2-регуляризация должна поддерживаться в логистической регрессии."""
+        X, y = binary_data
+        model = LogisticRegression(lr=0.1, epochs=200, l1=0.01, l2=0.01).fit(X, y)
+        assert model.w.shape == (2,)
+        assert np.isfinite(model.b)
 
 
 # ---------------------------------------------------------------------------

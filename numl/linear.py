@@ -27,7 +27,8 @@ class LinearRegression(BaseModel):
     SUPPORTED_METHODS = ("sgd", "gd", "norm_eq")
 
     def __init__(self, method: str = "sgd", lr: float = 0.01,
-                 epochs: int = 1000, batch_size: int = 32):
+                 epochs: int = 1000, batch_size: int = 32,
+                 l1: float = 0.0, l2: float = 0.0):
         """
         Args:
             method: 'sgd'      — mini-batch градиентный спуск (перемешивание + батчи);
@@ -45,7 +46,7 @@ class LinearRegression(BaseModel):
                 f"Неизвестный метод '{method}'. "
                 f"Доступные: {self.SUPPORTED_METHODS}"
             )
-        super().__init__(lr=lr, epochs=epochs, batch_size=batch_size)
+        super().__init__(lr=lr, epochs=epochs, batch_size=batch_size, l1=l1, l2=l2)
         self.method = method
 
     def _activation(self, z: np.ndarray) -> np.ndarray:
@@ -82,6 +83,12 @@ class LinearRegression(BaseModel):
             self
         """
         if self.method == "norm_eq":
+            if self.l1 > 0 or self.l2 > 0:
+                raise ValueError(
+                    "LinearRegression(method='norm_eq') не поддерживает регуляризацию; "
+                    "используйте method='sgd' или method='gd'"
+                )
+
             n = X.shape[0]
             X_b = np.c_[np.ones(n), X]
             theta, _, _, _ = np.linalg.lstsq(X_b, y, rcond=None)

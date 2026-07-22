@@ -40,7 +40,8 @@ class LogisticRegression(BaseModel):
     UNSUPPORTED_METHODS = ("norm_eq",)
 
     def __init__(self, lr: float = 0.1, epochs: int = 1000,
-                 batch_size: int = 32, threshold: float = 0.5):
+                 batch_size: int = 32, threshold: float = 0.5,
+                 l1: float = 0.0, l2: float = 0.0):
         """
         Args:
             lr: Скорость обучения. Для логистической регрессии хорошо работают
@@ -49,7 +50,7 @@ class LogisticRegression(BaseModel):
             batch_size: Размер мини-батча (используется только при method='sgd').
             threshold: Порог для predict_class(). По умолчанию 0.5.
         """
-        super().__init__(lr=lr, epochs=epochs, batch_size=batch_size)
+        super().__init__(lr=lr, epochs=epochs, batch_size=batch_size, l1=l1, l2=l2)
         self.threshold = threshold
 
     def fit(self, X: np.ndarray, y: np.ndarray,
