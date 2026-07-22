@@ -58,6 +58,15 @@ class TestLinearRegressionInit:
         assert model.lr == 0.01
         assert model.epochs == 1000
         assert model.batch_size == 32
+        assert model.l1 == 0.0
+        assert model.l2 == 0.0
+
+    def test_negative_regularization_raises(self):
+        """Отрицательные коэффициенты регуляризации должны вызывать ValueError."""
+        with pytest.raises(ValueError, match="регуляризации"):
+            LinearRegression(l1=-0.1)
+        with pytest.raises(ValueError, match="регуляризации"):
+            LinearRegression(l2=-0.1)
 
 
 # ---------------------------------------------------------------------------
@@ -110,6 +119,28 @@ class TestLinearRegressionFit:
         model = LinearRegression(method="gd", lr=0.5, epochs=10000, batch_size=100)
         model.fit(X, y, tol=1e-4)
         assert len(model.loss_history) < 10000
+
+    def test_l2_regularization_shrinks_weights(self, simple_1d):
+        """L2-регуляризация должна уменьшать по модулю оценку веса."""
+        X, y = simple_1d
+        base_model = LinearRegression(method="gd", lr=0.1, epochs=500).fit(X, y)
+        reg_model = LinearRegression(method="gd", lr=0.1, epochs=500, l2=0.1).fit(X, y)
+        assert abs(reg_model.w[0]) < abs(base_model.w[0])
+
+    def test_norm_eq_rejects_regularization(self, simple_1d):
+        """norm_eq должен отвергать попытку использовать регуляризацию."""
+        X, y = simple_1d
+        with pytest.raises(ValueError, match="регуляризацию"):
+            LinearRegression(method="norm_eq", l2=0.01).fit(X, y)
+        with pytest.raises(ValueError, match="регуляризацию"):
+            LinearRegression(method="norm_eq", l1=0.01).fit(X, y)
+
+    def test_l1_regularization_is_supported(self, simple_1d):
+        """L1-регуляризация должна принимать и обучать модель без ошибок."""
+        X, y = simple_1d
+        model = LinearRegression(method="gd", lr=0.1, epochs=500, l1=0.01).fit(X, y)
+        assert model.w.shape == (1,)
+        assert np.isfinite(model.b)
 
 
 # ---------------------------------------------------------------------------
